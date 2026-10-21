@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>2048 // CYBERPUNK EDITION</title>
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
 <style>
@@ -171,6 +171,42 @@
   --grid-bg: #1c2128;
   --tile-bg: rgba(88, 166, 255, 0.05);
   --glass: none;
+}
+
+[data-theme="botanical-garden"] {
+  --bg: linear-gradient(135deg, #f5f7f2 0%, #e8efe2 50%, #f0f4ec 100%);
+  --bg-panel: rgba(255, 255, 255, 0.9);
+  --primary: #2e7d32;
+  --secondary: #558b2f;
+  --accent: #f9a825;
+  --text: #1b5e20;
+  --font-display: 'Playfair Display', serif;
+  --font-mono: 'Work Sans', sans-serif;
+  --panel-radius: 20px;
+  --panel-border: 1px solid rgba(46, 125, 50, 0.2);
+  --btn-radius: 20px;
+  --shadow: 0 8px 30px rgba(46, 125, 50, 0.12);
+  --grid-bg: #dce7d4;
+  --tile-bg: rgba(46, 125, 50, 0.08);
+  --glass: blur(10px);
+}
+
+[data-theme="midnight-galaxy"] {
+  --bg: radial-gradient(ellipse at top, #1b1035 0%, #0d061a 60%, #05020a 100%);
+  --bg-panel: rgba(27, 16, 53, 0.85);
+  --primary: #b388ff;
+  --secondary: #7c4dff;
+  --accent: #ea80fc;
+  --text: #ede7f6;
+  --font-display: 'Orbitron', sans-serif;
+  --font-mono: 'Share Tech Mono', monospace;
+  --panel-radius: 16px;
+  --panel-border: 1px solid rgba(179, 136, 255, 0.3);
+  --btn-radius: 16px;
+  --shadow: 0 0 35px rgba(124, 77, 255, 0.25);
+  --grid-bg: #120924;
+  --tile-bg: rgba(179, 136, 255, 0.08);
+  --glass: blur(12px);
 }
 
 body {
@@ -652,6 +688,118 @@ h1 {
   }
 }
 
+
+        /* Unified Rules Modal & Help Button */
+        .uni-help-btn {
+            position: fixed;
+            top: 20px;
+            right: 84px;
+            z-index: 100;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--bg-panel, rgba(20, 20, 30, 0.85));
+            border: var(--card-border, 1px solid rgba(255, 255, 255, 0.25));
+            color: var(--primary, #00fff0);
+            font-size: 18px;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+        }
+        .uni-help-btn:hover {
+            transform: scale(1.08);
+            opacity: 0.95;
+        }
+        .uni-sound-btn {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 100;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--bg-panel, rgba(20, 20, 30, 0.85));
+            border: var(--card-border, 1px solid rgba(255, 255, 255, 0.25));
+            color: var(--primary, #00fff0);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+        }
+        .uni-sound-btn:hover {
+            transform: scale(1.08);
+        }
+        .rules-modal {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(4px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 200;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.25s ease;
+        }
+        .rules-modal.active {
+            opacity: 1;
+            visibility: visible;
+        }
+        .rules-content {
+            background: var(--bg-panel, #1e222d);
+            color: var(--text, #f0f0f0);
+            border: var(--card-border, 1px solid rgba(255, 255, 255, 0.2));
+            border-radius: var(--radius, 12px);
+            padding: 24px;
+            max-width: 460px;
+            width: 90%;
+            max-height: 82vh;
+            overflow-y: auto;
+            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+            text-align: left;
+        }
+        .rules-content h2 {
+            font-size: 20px;
+            margin-bottom: 12px;
+            color: var(--primary, #00fff0);
+        }
+        .rules-section {
+            margin-bottom: 14px;
+        }
+        .rules-section h3 {
+            font-size: 15px;
+            margin-bottom: 6px;
+            color: var(--secondary, #80deea);
+        }
+        .rules-section p, .rules-section li {
+            font-size: 13.5px;
+            line-height: 1.6;
+            color: var(--text, #e0e0e0);
+        }
+        .rules-section ul {
+            padding-left: 18px;
+            margin: 4px 0;
+        }
+        .rules-close-btn {
+            width: 100%;
+            margin-top: 10px;
+            padding: 10px 16px;
+            border-radius: var(--radius, 8px);
+            background: var(--primary, #00fff0);
+            color: #0a0a0f;
+            font-weight: 700;
+            border: none;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
 </style>
 </head>
 <body data-theme="cyberpunk">
@@ -805,9 +953,17 @@ function getThemeFromURL() {
 
 const urlTheme = getThemeFromURL();
 const savedTheme = urlTheme || localStorage.getItem('game-theme') || 'cyberpunk';
-document.body.setAttribute('data-theme', savedTheme);
+document.documentElement.setAttribute('data-theme', savedTheme); document.body.setAttribute('data-theme', savedTheme); localStorage.setItem('game-theme', savedTheme);
 
 const sound = new SoundEngine();
+const uniSoundBtn = document.getElementById('uniSoundBtn');
+if (uniSoundBtn) {
+  uniSoundBtn.addEventListener('click', () => {
+    sound.enabled = !sound.enabled;
+    document.getElementById('uniSoundOn').style.display = sound.enabled ? '' : 'none';
+    document.getElementById('uniSoundOff').style.display = sound.enabled ? 'none' : '';
+  });
+}
 
 class Game2048 {
   constructor() {
@@ -901,7 +1057,7 @@ class Game2048 {
       this.addRandomTile();
       if (this.score > this.bestScore) {
         this.bestScore = this.score;
-        localStorage.setItem('2048-best', this.bestScore);
+        localStorage.setItem('2048-best', this.bestScore); localStorage.setItem('2048_best_score', this.bestScore);
       }
     }
     return moved;
@@ -1053,5 +1209,11 @@ document.addEventListener('touchend', (e) => {
 
 render();
 </script>
+
+    <button class="uni-sound-btn" id="uniSoundBtn" title="音效开关" aria-label="音效开关">
+        <svg id="uniSoundOn" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+        <svg id="uniSoundOff" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+    </button>
+
 </body>
 </html>

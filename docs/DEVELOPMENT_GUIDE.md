@@ -172,8 +172,11 @@
 游戏页面必须包含主题初始化逻辑：
 
 ```javascript
-const savedTheme = localStorage.getItem('theme') || 'cyberpunk';
+const urlTheme = new URLSearchParams(window.location.search).get('theme');
+const savedTheme = urlTheme || localStorage.getItem('game-theme') || 'cyberpunk';
 document.documentElement.setAttribute('data-theme', savedTheme);
+document.body.setAttribute('data-theme', savedTheme);
+localStorage.setItem('game-theme', savedTheme);
 ```
 
 ---

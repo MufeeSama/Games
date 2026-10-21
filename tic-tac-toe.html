@@ -934,7 +934,7 @@ function initTheme() {
     const params = new URLSearchParams(window.location.search);
     const urlTheme = params.get('theme');
     const savedTheme = urlTheme || localStorage.getItem('game-theme') || 'cyberpunk';
-    document.body.setAttribute('data-theme', savedTheme);
+    document.documentElement.setAttribute('data-theme', savedTheme); document.body.setAttribute('data-theme', savedTheme); localStorage.setItem('game-theme', savedTheme);
 }
 
 function updateSoundButton() {
@@ -1077,7 +1077,7 @@ const handleGameEnd = (result) => {
     gameActive = false;
     if (result) {
         result.line.forEach(index => cells[index].classList.add('winner'));
-        scores[result.winner.toLowerCase()]++;
+        scores[result.winner.toLowerCase()]++; localStorage.setItem('tictactoe_best_wins', Math.max(scores.x, scores.o));
         if (mode === 'pve') {
             if (result.winner === 'X') {
                 const msgs = { easy: '轻松获胜！试试更高难度吧', medium: '太棒了！你战胜了AI！', hard: '不可思议！你击败了完美AI！' };

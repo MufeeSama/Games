@@ -2050,7 +2050,7 @@ function checkGameOver() {
         gameState.gameOver = true;
         if (gameState.inCheck) {
             gameState.result = gameState.currentPlayer === 'white' ? 'black_wins' : 'white_wins';
-            if (gameState.result === 'white_wins') sound.playWin();
+            if (gameState.result === 'white_wins') { sound.playWin(); localStorage.setItem('chess_best_wins', (parseInt(localStorage.getItem('chess_best_wins') || '0') + 1)); }
             else sound.playLose();
         } else {
             gameState.result = 'draw';
@@ -2414,7 +2414,7 @@ function initTheme() {
     const params = new URLSearchParams(window.location.search);
     const urlTheme = params.get('theme');
     const savedTheme = urlTheme || localStorage.getItem('game-theme') || 'cyberpunk';
-    document.body.setAttribute('data-theme', savedTheme);
+    document.documentElement.setAttribute('data-theme', savedTheme); document.body.setAttribute('data-theme', savedTheme); localStorage.setItem('game-theme', savedTheme);
 }
 
 function init() {

@@ -20,17 +20,27 @@
 
 ```
 /workspace
-├── index.html              # 首页 - 游戏选择界面
+├── index.html              # 首页 - 游戏选择界面（15 款游戏入口 + 11 主题切换）
 ├── 2048.html               # 2048 数字益智游戏
-├── ChineseChess.html       # 中国象棋
-├── klotski.html            # 华容道
-├── minesweeper.html         # 扫雷
-├── gomoku.html              # 五子棋
-├── sudoku.html              # 数独
-├── tetris.html              # 俄罗斯方块
-├── docs/
-│   └── DEVELOPER_GUIDE.md   # 开发者指南
-└── public/                  # 公共资源目录 (如存在)
+├── ChineseChess.html       # 中国象棋（Minimax AI + 禁送将/绝杀判定）
+├── TrapTheCat.html         # 围小猫（六边形网格 BFS 寻路 AI）
+├── chengyu.html            # 成语接龙（内置近 4000 条成语词库）
+├── chess-game.html         # 国际象棋（完整国际规则 + 赛后棋谱复盘）
+├── feihua.html             # 飞花令（动态按需加载 11 个古诗词分片库）
+├── gomoku.html             # 五子棋（Alpha-Beta 剪枝 AI + 智能提示）
+├── hanoi.html              # 汉诺塔（3–7 层递归益智）
+├── klotski.html            # 华容道（4 大经典三国布局）
+├── minesweeper.html        # 扫雷（三档难度 + 双键快速展开）
+├── othello.html            # 黑白棋/奥赛罗（位置权重启发式 AI）
+├── sudoku.html             # 数独（四档唯一解生成 + 冲突检测）
+├── ten-drop.html           # 十滴水（Canvas 物理水滴飞溅连锁）
+├── tetris.html             # 俄罗斯方块（掌机机身交互 + 虚影预览）
+├── tic-tac-toe.html        # 井字棋（人机 Minimax / 双人同屏对战）
+├── poetry_*.js             # 飞花令古诗词分片词库（共 11 个 JS 数据文件）
+├── README.md               # 项目说明文档
+├── CODE_WIKI.md            # 代码架构百科文档
+└── docs/
+    └── DEVELOPMENT_GUIDE.md # 游戏合集开发规范指南
 ```
 
 ---
@@ -121,7 +131,7 @@ class SoundEngine {
 function initTheme() {
   // 从 URL 参数或 localStorage 读取主题
   const urlTheme = new URLSearchParams(window.location.search).get('theme');
-  const savedTheme = urlTheme || localStorage.getItem('theme') || 'cyberpunk';
+  const savedTheme = urlTheme || localStorage.getItem('game-theme') || 'cyberpunk';
   document.body.setAttribute('data-theme', savedTheme);
 }
 ```
@@ -600,7 +610,7 @@ http://localhost:8080/gomoku.html?theme=midnight-galaxy
 | `gomoku.html` | ~40KB | 五子棋 |
 | `sudoku.html` | ~35KB | 数独 |
 | `tetris.html` | ~30KB | 俄罗斯方块 |
-| `docs/DEVELOPER_GUIDE.md` | ~5KB | 开发者指南 |
+| `docs/DEVELOPMENT_GUIDE.md` | ~5KB | 开发者指南 |
 
 ---
 

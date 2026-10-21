@@ -4,9 +4,47 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>中国象棋 - 典雅木纹版</title>
-    <script src="https://cdn.tailwindcss.com"></script>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700;900&display=swap');
+
+
+        /* 11 主题支持（适配古风棋盘/竹简/宣纸背景色与外框氛围） */
+        [data-theme="cyberpunk"] { --theme-bg: radial-gradient(circle, #1a1a2e, #0a0a0f); --theme-accent: #00fff0; }
+        [data-theme="ocean-depths"] { --theme-bg: linear-gradient(180deg, #0a1628 0%, #1a3a52 50%, #0d2137 100%); --theme-accent: #4dd0e1; }
+        [data-theme="sunset-boulevard"] { --theme-bg: linear-gradient(135deg, #2d1b2e 0%, #1a1a2e 50%, #16213e 100%); --theme-accent: #ff6b6b; }
+        [data-theme="forest-canopy"] { --theme-bg: linear-gradient(160deg, #1a2f1a 0%, #2d4a2b 50%, #1e3d1e 100%); --theme-accent: #a5d6a7; }
+        [data-theme="modern-minimalist"] { --theme-bg: linear-gradient(135deg, #f5f5f5 0%, #e8e8e8 100%); --theme-accent: #212529; }
+        [data-theme="golden-hour"] { --theme-bg: linear-gradient(135deg, #2c2416 0%, #3d3020 50%, #2a2015 100%); --theme-accent: #d4af37; }
+        [data-theme="arctic-frost"] { --theme-bg: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 50%, #e1f5fe 100%); --theme-accent: #1976d2; }
+        [data-theme="desert-rose"] { --theme-bg: linear-gradient(135deg, #2d1f24 0%, #3d282e 50%, #2d1f24 100%); --theme-accent: #e8b4b8; }
+        [data-theme="tech-innovation"] { --theme-bg: radial-gradient(circle, #21262d, #161b22); --theme-accent: #58a6ff; }
+        [data-theme="botanical-garden"] { --theme-bg: linear-gradient(135deg, #f5f7f2 0%, #e8efe2 100%); --theme-accent: #2e7d32; }
+        [data-theme="midnight-galaxy"] { --theme-bg: radial-gradient(ellipse at top, #1b1035 0%, #0d061a 100%); --theme-accent: #b388ff; }
+
+        /* Native utility classes (replaces Tailwind Play CDN) */
+        *, *::before, *::after { box-sizing: border-box; }
+        .fixed { position: fixed; }
+        .inset-0 { top: 0; right: 0; bottom: 0; left: 0; }
+        .z-50 { z-index: 50; }
+        .flex { display: flex; }
+        .items-center { align-items: center; }
+        .justify-center { justify-content: center; }
+        .hidden { display: none !important; }
+        .p-6 { padding: 1.5rem; }
+        .py-2 { padding-top: 0.5rem; padding-bottom: 0.5rem; }
+        .mx-2 { margin-left: 0.5rem; margin-right: 0.5rem; }
+        .mb-4 { margin-bottom: 1rem; }
+        .mb-6 { margin-bottom: 1.5rem; }
+        .w-64 { width: 16rem; }
+        .w-full { width: 100%; }
+        .text-center { text-align: center; }
+        .text-3xl { font-size: 1.875rem; line-height: 2.25rem; }
+        .text-lg { font-size: 1.125rem; line-height: 1.75rem; }
+        .text-sm { font-size: 0.875rem; line-height: 1.25rem; }
+        .font-black { font-weight: 900; }
+        .font-bold { font-weight: 700; }
+        .tracking-widest { letter-spacing: 0.1em; }
+        .text-\[\#b81c1c\] { color: #b81c1c; }
 
         :root {
             --bg-color: #2c3e50;
@@ -22,7 +60,7 @@
 
         body {
             background-color: var(--bg-color);
-            background-image: radial-gradient(circle, #34495e, #1a252f);
+            background: var(--theme-bg, radial-gradient(circle, #34495e, #1a252f));
             color: #ecf0f1;
             font-family: 'Noto Serif SC', 'KaiTi', serif;
             margin: 0;
@@ -415,9 +453,121 @@
                 height: 10px;
             }
         }
+    
+        /* Unified Rules Modal & Help Button */
+        .uni-help-btn {
+            position: fixed;
+            top: 20px;
+            right: 84px;
+            z-index: 100;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--bg-panel, rgba(20, 20, 30, 0.85));
+            border: var(--card-border, 1px solid rgba(255, 255, 255, 0.25));
+            color: var(--primary, #00fff0);
+            font-size: 18px;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+        }
+        .uni-help-btn:hover {
+            transform: scale(1.08);
+            opacity: 0.95;
+        }
+        .uni-sound-btn {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 100;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--bg-panel, rgba(20, 20, 30, 0.85));
+            border: var(--card-border, 1px solid rgba(255, 255, 255, 0.25));
+            color: var(--primary, #00fff0);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+        }
+        .uni-sound-btn:hover {
+            transform: scale(1.08);
+        }
+        .rules-modal {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(4px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 200;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.25s ease;
+        }
+        .rules-modal.active {
+            opacity: 1;
+            visibility: visible;
+        }
+        .rules-content {
+            background: var(--bg-panel, #1e222d);
+            color: var(--text, #f0f0f0);
+            border: var(--card-border, 1px solid rgba(255, 255, 255, 0.2));
+            border-radius: var(--radius, 12px);
+            padding: 24px;
+            max-width: 460px;
+            width: 90%;
+            max-height: 82vh;
+            overflow-y: auto;
+            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+            text-align: left;
+        }
+        .rules-content h2 {
+            font-size: 20px;
+            margin-bottom: 12px;
+            color: var(--primary, #00fff0);
+        }
+        .rules-section {
+            margin-bottom: 14px;
+        }
+        .rules-section h3 {
+            font-size: 15px;
+            margin-bottom: 6px;
+            color: var(--secondary, #80deea);
+        }
+        .rules-section p, .rules-section li {
+            font-size: 13.5px;
+            line-height: 1.6;
+            color: var(--text, #e0e0e0);
+        }
+        .rules-section ul {
+            padding-left: 18px;
+            margin: 4px 0;
+        }
+        .rules-close-btn {
+            width: 100%;
+            margin-top: 10px;
+            padding: 10px 16px;
+            border-radius: var(--radius, 8px);
+            background: var(--primary, #00fff0);
+            color: #0a0a0f;
+            font-weight: 700;
+            border: none;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
     </style>
 </head>
-<body>
+<body data-theme="cyberpunk">
 
     <!-- 返回首页按钮 -->
     <a href="index.html" class="back-btn">
@@ -922,6 +1072,12 @@
                 sound.playCheck();
             }
 
+            // 检测绝杀/困毙（当前回合方无任何合法走法）
+            if (getAllMoves(currentTurn).length === 0) {
+                showWinModal(piece.color);
+                return;
+            }
+
             // 触发 AI
             if (currentTurn === 'black') {
                 isAITurn = true;
@@ -973,6 +1129,8 @@
             const modal = document.getElementById('modal');
             const title = document.getElementById('modal-title');
             if (winningColor === 'red') {
+                const wins = parseInt(localStorage.getItem('chinesechess_wins') || '0') + 1;
+                localStorage.setItem('chinesechess_wins', wins);
                 title.innerText = "玩家胜！";
                 title.style.color = "var(--red-text)";
                 sound.playWin();
@@ -989,7 +1147,7 @@
         // 规则算法：计算合法走步 (防飞将)
         // ==========================================
 
-        function calculateValidMoves(r, c) {
+        function calculateValidMoves(r, c, checkSelfCheck = true) {
             const piece = board[r][c];
             if (!piece) return [];
             
@@ -1006,9 +1164,9 @@
                 case '兵': case '卒': moves = getPawnMoves(r, c, piece.color); break;
             }
 
-            // 过滤：走完之后，不能出现“老将直接照面”的情况 (经典飞将规则)
+            // 过滤：走完之后，不能出现“老将直接照面”或“己方老将被将军（送将/未应将）”的情况
             return moves.filter(move => {
-                return !willKingsFace(r, c, move.r, move.c);
+                return !willKingsFace(r, c, move.r, move.c) && (!checkSelfCheck || !willSelfKingBeInCheck(r, c, move.r, move.c, piece.color));
             });
         }
 
@@ -1057,6 +1215,17 @@
             board[toR][toC] = tempTarget;
 
             return isFacing;
+        }
+
+        function willSelfKingBeInCheck(fromR, fromC, toR, toC, color) {
+            const tempTarget = board[toR][toC];
+            const movingPiece = board[fromR][fromC];
+            board[toR][toC] = movingPiece;
+            board[fromR][fromC] = null;
+            const inCheck = isKingInCheck(color);
+            board[fromR][fromC] = movingPiece;
+            board[toR][toC] = tempTarget;
+            return inCheck;
         }
 
         // --- 各种棋子走法规则 ---
@@ -1233,12 +1402,12 @@
             return score;
         }
 
-        function getAllMoves(color) {
+        function getAllMoves(color, checkSelfCheck = true) {
             let moves = [];
             for (let r = 0; r < ROWS; r++) {
                 for (let c = 0; c < COLS; c++) {
                     if (board[r][c] && board[r][c].color === color) {
-                        let pieceMoves = calculateValidMoves(r, c);
+                        let pieceMoves = calculateValidMoves(r, c, checkSelfCheck);
                         for (let m of pieceMoves) {
                             moves.push({from: {r, c}, to: {r: m.r, c: m.c}});
                         }
@@ -1264,7 +1433,7 @@
             if (!blackKing) return -99999 + depth;
             if (!redKing) return 99999 - depth;
 
-            const moves = getAllMoves(isMaximizing ? 'black' : 'red');
+            const moves = getAllMoves(isMaximizing ? 'black' : 'red', false);
             if (moves.length === 0) return isMaximizing ? -99999 : 99999;
 
             if (isMaximizing) {
@@ -1340,6 +1509,15 @@
             }
         }
 
+        // 主题初始化与同步
+        (function initTheme() {
+            const urlTheme = new URLSearchParams(window.location.search).get('theme');
+            const savedTheme = urlTheme || localStorage.getItem('game-theme') || localStorage.getItem('theme') || 'cyberpunk';
+            document.documentElement.setAttribute('data-theme', savedTheme);
+            document.documentElement.setAttribute('data-theme', savedTheme); document.body.setAttribute('data-theme', savedTheme); localStorage.setItem('game-theme', savedTheme);
+            localStorage.setItem('game-theme', savedTheme);
+        })();
+
         // 初始化
         window.onload = () => {
             drawBoard();
@@ -1347,5 +1525,30 @@
         };
 
     </script>
+
+    <button class="uni-help-btn" id="uniHelpBtn" title="游戏规则" aria-label="游戏规则" style="right: 110px; background: #2c1e14; color: #f5e6d3; border-color: #b88645;" onclick="document.getElementById('rulesModal').classList.add('active')">❓</button>
+    <div class="rules-modal" id="rulesModal" onclick="if(event.target===this)this.classList.remove('active')">
+        <div class="rules-content" style="background: #2c1e14; color: #f5e6d3; border-color: #b88645;">
+            <h2>🎯 中国象棋 - 游戏规则</h2>
+            <div class="rules-section">
+                <h3>🏆 游戏目标</h3>
+                <p>运筹帷幄调动车马炮等棋子，将死或困毙黑方（AI）的“将”即可获胜。</p>
+            </div>
+            <div class="rules-section">
+                <h3>📋 基本规则</h3>
+                <ul><li>红方先行，双方轮流走子：马走日、象走田（不可过河，塞象眼禁走）、士走九宫斜线、将帅不出九宫且不可直接照面（飞将禁令）。</li><li>车直行无阻挡不限步数；炮不吃子时同车，吃子需隔一子（炮架）。</li><li>兵/卒未过河只能向前一步，过河后可向前或左右移动一步。</li><li>严禁送将：任何一步走完后不能使己方将/帅处于被将军状态，无合法走法即判绝杀/困毙。</li></ul>
+            </div>
+            <div class="rules-section">
+                <h3>🎮 操作方式</h3>
+                <ul><li>桌面端/移动端：点击己方红棋选中（显示绿色可行步与红色吃子提示），再点击目标位置落子。</li><li>顶部状态栏可随时切换 AI 难度（初学 / 进阶 / 大师）或重新开局。</li></ul>
+            </div>
+            <div class="rules-section">
+                <h3>💡 策略技巧</h3>
+                <ul><li>开局优先出动车、马、炮，避免孤军深入。</li><li>善用双车错、马后炮、闷宫等经典杀法制造绝杀。</li></ul>
+            </div>
+            <button class="rules-close-btn" onclick="document.getElementById('rulesModal').classList.remove('active')">开始游戏</button>
+        </div>
+    </div>
+
 </body>
 </html>

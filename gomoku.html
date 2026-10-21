@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>GOMOKU // 五子棋</title>
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Share+Tech+Mono&family=Cinzel:wght@400;700&family=Playfair+Display:wght@400;700&family=Space+Mono:wght@400;700&family=Work+Sans:wght@400;700&family=Crimson+Text:wght@400;700&family=Noto+Serif+SC:wght@400;700&family=Noto+Sans+SC:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -1520,7 +1520,7 @@ function placeStone(r, c, player, recordHistory = true) {
     if (player === humanPlayer) {
       wins++;
       $status.textContent = '// YOU WIN';
-      sound.playWin();
+      sound.playWin(); localStorage.setItem('gomoku_best_wins', (parseInt(localStorage.getItem('gomoku_best_wins') || '0') + 1));
     } else {
       losses++;
       $status.textContent = '// AI WINS';
@@ -2087,14 +2087,14 @@ function getThemeFromURL() {
 
 function setTheme(themeName) {
   document.body.setAttribute('data-theme', themeName);
-  localStorage.setItem('gomoku-theme', themeName);
+  localStorage.setItem('game-theme', themeName);
   draw();
 }
 
 // 优先从 URL 参数读取主题，否则从 localStorage 读取，默认 cyberpunk
 const urlTheme = getThemeFromURL();
-const savedTheme = urlTheme || localStorage.getItem('gomoku-theme') || 'cyberpunk';
-document.body.setAttribute('data-theme', savedTheme);
+const savedTheme = urlTheme || localStorage.getItem('game-theme') || 'cyberpunk';
+document.documentElement.setAttribute('data-theme', savedTheme); document.body.setAttribute('data-theme', savedTheme); localStorage.setItem('game-theme', savedTheme);
 
 document.getElementById('btnNew').addEventListener('click', newGame);
 

@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>俄罗斯方块</title>
     <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700&family=Space+Mono:wght@400;700&family=Noto+Sans+SC:wght@400;700&display=swap" rel="stylesheet">
     <style>
@@ -546,6 +546,118 @@
         @media (max-width: 440px) {
             .device { width: 100%; padding: 20px 16px 24px; }
         }
+    
+        /* Unified Rules Modal & Help Button */
+        .uni-help-btn {
+            position: fixed;
+            top: 20px;
+            right: 84px;
+            z-index: 100;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--bg-panel, rgba(20, 20, 30, 0.85));
+            border: var(--card-border, 1px solid rgba(255, 255, 255, 0.25));
+            color: var(--primary, #00fff0);
+            font-size: 18px;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+        }
+        .uni-help-btn:hover {
+            transform: scale(1.08);
+            opacity: 0.95;
+        }
+        .uni-sound-btn {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 100;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--bg-panel, rgba(20, 20, 30, 0.85));
+            border: var(--card-border, 1px solid rgba(255, 255, 255, 0.25));
+            color: var(--primary, #00fff0);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+        }
+        .uni-sound-btn:hover {
+            transform: scale(1.08);
+        }
+        .rules-modal {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(4px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 200;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.25s ease;
+        }
+        .rules-modal.active {
+            opacity: 1;
+            visibility: visible;
+        }
+        .rules-content {
+            background: var(--bg-panel, #1e222d);
+            color: var(--text, #f0f0f0);
+            border: var(--card-border, 1px solid rgba(255, 255, 255, 0.2));
+            border-radius: var(--radius, 12px);
+            padding: 24px;
+            max-width: 460px;
+            width: 90%;
+            max-height: 82vh;
+            overflow-y: auto;
+            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+            text-align: left;
+        }
+        .rules-content h2 {
+            font-size: 20px;
+            margin-bottom: 12px;
+            color: var(--primary, #00fff0);
+        }
+        .rules-section {
+            margin-bottom: 14px;
+        }
+        .rules-section h3 {
+            font-size: 15px;
+            margin-bottom: 6px;
+            color: var(--secondary, #80deea);
+        }
+        .rules-section p, .rules-section li {
+            font-size: 13.5px;
+            line-height: 1.6;
+            color: var(--text, #e0e0e0);
+        }
+        .rules-section ul {
+            padding-left: 18px;
+            margin: 4px 0;
+        }
+        .rules-close-btn {
+            width: 100%;
+            margin-top: 10px;
+            padding: 10px 16px;
+            border-radius: var(--radius, 8px);
+            background: var(--primary, #00fff0);
+            color: #0a0a0f;
+            font-weight: 700;
+            border: none;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
     </style>
 </head>
 <body data-theme="cyberpunk">
@@ -654,7 +766,63 @@
             }
             const urlTheme = getThemeFromURL();
             const savedTheme = urlTheme || localStorage.getItem('game-theme') || 'cyberpunk';
-            document.body.setAttribute('data-theme', savedTheme);
+            document.documentElement.setAttribute('data-theme', savedTheme); document.body.setAttribute('data-theme', savedTheme); localStorage.setItem('game-theme', savedTheme);
+
+            
+        class SoundEngine {
+            constructor() {
+                this.enabled = true;
+                this.ctx = null;
+            }
+            _ensureCtx() {
+                if (!this.ctx) {
+                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    if (AudioCtx) this.ctx = new AudioCtx();
+                }
+                if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+            }
+            playTone(freq, duration, type = 'sine', gainVal = 0.15) {
+                if (!this.enabled) return;
+                this._ensureCtx();
+                if (!this.ctx) return;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+                gain.gain.setValueAtTime(gainVal, this.ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + duration);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start();
+                osc.stop(this.ctx.currentTime + duration);
+            }
+            playMove() { this.playTone(440, 0.06, 'sine', 0.12); }
+            playRotate() { this.playTone(620, 0.06, 'triangle', 0.12); }
+            playLock() { this.playTone(220, 0.08, 'triangle', 0.15); }
+            playClear() {
+                [523.25, 659.25, 783.99].forEach((f, i) => setTimeout(() => this.playTone(f, 0.18, 'sine', 0.18), i * 70));
+            }
+            playError() { this.playTone(180, 0.15, 'sawtooth', 0.15); }
+            playWin() {
+                [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => setTimeout(() => this.playTone(f, 0.3, 'sine', 0.2), i * 120));
+            }
+            playLose() {
+                [360, 300, 220].forEach((f, i) => setTimeout(() => this.playTone(f, 0.25, 'sawtooth', 0.15), i * 140));
+            }
+            toggle() {
+                this.enabled = !this.enabled;
+                return this.enabled;
+            }
+        }
+        const sound = new SoundEngine();
+        const uniSoundBtn = document.getElementById('uniSoundBtn');
+        if (uniSoundBtn) {
+            uniSoundBtn.addEventListener('click', () => {
+                const on = sound.toggle();
+                document.getElementById('uniSoundOn').style.display = on ? '' : 'none';
+                document.getElementById('uniSoundOff').style.display = on ? 'none' : '';
+            });
+        }
 
             // Constants
             const COLS = 10;
@@ -724,7 +892,7 @@
             let board = [], currentPiece = null, nextPiece = null;
             let score = 0, level = 1, lines = 0;
             let gameActive = false, paused = false;
-            let lastDrop = 0, flashRows = [], flashTimer = 0;
+            let lastDrop = 0, flashRows = [], flashTimer = 0, clearTimer = null, rafId = null;
 
             function getDropSpeed() { return Math.max(50, 500 - (level - 1) * 40); }
             function createBoard() { return Array.from({ length: ROWS }, () => Array(COLS).fill(null)); }
@@ -754,8 +922,10 @@
                     if (by < 0) { gameOver(); return; }
                     board[by][bx] = currentPiece.name;
                 }
-                clearLines();
-                spawnPiece();
+                if (typeof sound !== 'undefined') sound.playLock();
+                if (!clearLines()) {
+                    spawnPiece();
+                }
             }
 
             function clearLines() {
@@ -763,9 +933,12 @@
                 for (let r = 0; r < ROWS; r++) {
                     if (board[r].every(c => c !== null)) fullRows.push(r);
                 }
-                if (fullRows.length === 0) return;
+                if (fullRows.length === 0) return false;
                 flashRows = fullRows; flashTimer = 8;
-                setTimeout(() => {
+                if (typeof sound !== 'undefined') sound.playClear();
+                if (clearTimer) clearTimeout(clearTimer);
+                clearTimer = setTimeout(() => {
+                    clearTimer = null;
                     for (const r of fullRows) { board.splice(r, 1); board.unshift(Array(COLS).fill(null)); }
                     flashRows = []; flashTimer = 0;
                     const pts = [0, 100, 300, 500, 800];
@@ -773,7 +946,10 @@
                     lines += fullRows.length;
                     level = Math.floor(lines / 10) + 1;
                     updateUI();
+                    spawnPiece();
+                    lastDrop = performance.now();
                 }, 200);
+                return true;
             }
 
             function spawnPiece() {
@@ -785,11 +961,11 @@
 
             function moveLeft() {
                 if (!gameActive || paused || flashTimer > 0) return;
-                if (isValid(currentPiece, currentPiece.x - 1, currentPiece.y)) currentPiece.x--;
+                if (isValid(currentPiece, currentPiece.x - 1, currentPiece.y)) { currentPiece.x--; sound.playMove(); }
             }
             function moveRight() {
                 if (!gameActive || paused || flashTimer > 0) return;
-                if (isValid(currentPiece, currentPiece.x + 1, currentPiece.y)) currentPiece.x++;
+                if (isValid(currentPiece, currentPiece.x + 1, currentPiece.y)) { currentPiece.x++; sound.playMove(); }
             }
             function moveDown() {
                 if (!gameActive || paused || flashTimer > 0) return;
@@ -799,7 +975,7 @@
             function rotate() {
                 if (!gameActive || paused || flashTimer > 0) return;
                 const nr = (currentPiece.rotation + 1) % 4;
-                if (isValid(currentPiece, currentPiece.x, currentPiece.y, nr)) { currentPiece.rotation = nr; return; }
+                if (isValid(currentPiece, currentPiece.x, currentPiece.y, nr)) { currentPiece.rotation = nr; sound.playRotate(); return; }
                 for (const k of [-1, 1, -2, 2]) {
                     if (isValid(currentPiece, currentPiece.x + k, currentPiece.y, nr)) { currentPiece.x += k; currentPiece.rotation = nr; return; }
                 }
@@ -818,6 +994,9 @@
             }
             function gameOver() {
                 gameActive = false;
+                sound.playLose();
+                const best = parseInt(localStorage.getItem('tetris_best_score') || '0');
+                if (score > best) localStorage.setItem('tetris_best_score', score);
                 document.getElementById('overlayTitle').textContent = 'GAME OVER';
                 document.getElementById('overlayDesc').textContent = 'SCORE: ' + score;
                 document.getElementById('overlay').classList.add('visible');
@@ -904,21 +1083,29 @@
                     else if (ts - lastDrop > getDropSpeed()) { moveDown(); lastDrop = ts; }
                 }
                 draw();
-                requestAnimationFrame(gameLoop);
+                rafId = requestAnimationFrame(gameLoop);
             }
 
             function startGame() {
+                if (clearTimer) { clearTimeout(clearTimer); clearTimer = null; }
                 board = createBoard(); score = 0; level = 1; lines = 0;
                 paused = false; flashRows = []; flashTimer = 0;
                 updateUI(); nextPiece = null; spawnPiece();
                 gameActive = true; lastDrop = performance.now();
                 document.getElementById('overlay').classList.remove('visible');
-                document.getElementById('btnStart').textContent = '';
+                if (!rafId) rafId = requestAnimationFrame(gameLoop);
             }
 
             function togglePause() {
                 if (!gameActive) return;
                 paused = !paused;
+            }
+
+            function softDrop() {
+                if (moveDown()) {
+                    score += 1;
+                    updateUI();
+                }
             }
 
             // === D-Pad: up=rotate, down=soft drop, left/right=move ===
@@ -928,7 +1115,7 @@
                 el.addEventListener('mousedown', fn);
             }
             bindDpad('dpadUp', rotate);
-            bindDpad('dpadDown', function() { moveDown(); score += 1; updateUI(); });
+            bindDpad('dpadDown', softDrop);
             bindDpad('dpadLeft', moveLeft);
             bindDpad('dpadRight', moveRight);
 
@@ -952,7 +1139,7 @@
                 switch (e.key) {
                     case 'ArrowLeft': e.preventDefault(); moveLeft(); break;
                     case 'ArrowRight': e.preventDefault(); moveRight(); break;
-                    case 'ArrowDown': e.preventDefault(); moveDown(); score += 1; updateUI(); break;
+                    case 'ArrowDown': e.preventDefault(); softDrop(); break;
                     case 'ArrowUp': e.preventDefault(); rotate(); break;
                     case ' ': e.preventDefault(); hardDrop(); break;
                     case 'p': case 'P': togglePause(); break;
@@ -966,8 +1153,38 @@
 
             // Start
             startGame();
-            requestAnimationFrame(gameLoop);
         })();
     </script>
+
+    <button class="uni-help-btn" id="uniHelpBtn" title="游戏规则" aria-label="游戏规则" style="right: 76px; " onclick="document.getElementById('rulesModal').classList.add('active')">❓</button>
+    <div class="rules-modal" id="rulesModal" onclick="if(event.target===this)this.classList.remove('active')">
+        <div class="rules-content" style="">
+            <h2>🎯 俄罗斯方块 - 游戏规则</h2>
+            <div class="rules-section">
+                <h3>🏆 游戏目标</h3>
+                <p>操控不断下落的七种几何方块（Tetromino），紧密排列填满水平行进行消除，冲击最高分。</p>
+            </div>
+            <div class="rules-section">
+                <h3>📋 基本规则</h3>
+                <ul><li>共有 I、O、T、S、Z、J、L 七种方块，落定后若填满整行则立即消除并计分（一次消除 1/2/3/4 行分别得 100/300/500/800 × 等级分）。</li><li>每累计消除 10 行提升 1 个等级，方块下落速度随之加快。</li><li>当新生成的方块无法放入棋盘顶部时，游戏结束。</li></ul>
+            </div>
+            <div class="rules-section">
+                <h3>🎮 操作方式</h3>
+                <ul><li>键盘操作：←/→ 左右移动，↑ 旋转方块，↓ 软降加速，空格键（Space）硬降到底，P 键暂停，Enter 重新开始。</li><li>掌机按键：方向键十字移动/旋转，A 键旋转，B 键硬降（HARD），START 暂停，SELECT 重开。</li></ul>
+            </div>
+            <div class="rules-section">
+                <h3>💡 策略技巧</h3>
+                <ul><li>观察右侧 NEXT 预览窗提前规划位置，尽量预留一列竖井等待长条（I 方块）触发四行连消（Tetris）。</li><li>参考棋盘上的半透明虚影（Ghost Piece）可精准使用空格键快速硬降。</li></ul>
+            </div>
+            <button class="rules-close-btn" onclick="document.getElementById('rulesModal').classList.remove('active')">开始游戏</button>
+        </div>
+    </div>
+
+
+    <button class="uni-sound-btn" id="uniSoundBtn" title="音效开关" aria-label="音效开关">
+        <svg id="uniSoundOn" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+        <svg id="uniSoundOff" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+    </button>
+
 </body>
 </html>

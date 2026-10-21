@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>数独游戏</title>
     <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700&family=Space+Mono:wght@400;700&family=Noto+Sans+SC:wght@400;700&display=swap" rel="stylesheet">
     <style>
@@ -890,6 +890,118 @@
                 font-size: 0.9em;
             }
         }
+    
+        /* Unified Rules Modal & Help Button */
+        .uni-help-btn {
+            position: fixed;
+            top: 20px;
+            right: 84px;
+            z-index: 100;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--bg-panel, rgba(20, 20, 30, 0.85));
+            border: var(--card-border, 1px solid rgba(255, 255, 255, 0.25));
+            color: var(--primary, #00fff0);
+            font-size: 18px;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+        }
+        .uni-help-btn:hover {
+            transform: scale(1.08);
+            opacity: 0.95;
+        }
+        .uni-sound-btn {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 100;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--bg-panel, rgba(20, 20, 30, 0.85));
+            border: var(--card-border, 1px solid rgba(255, 255, 255, 0.25));
+            color: var(--primary, #00fff0);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+        }
+        .uni-sound-btn:hover {
+            transform: scale(1.08);
+        }
+        .rules-modal {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(4px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 200;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.25s ease;
+        }
+        .rules-modal.active {
+            opacity: 1;
+            visibility: visible;
+        }
+        .rules-content {
+            background: var(--bg-panel, #1e222d);
+            color: var(--text, #f0f0f0);
+            border: var(--card-border, 1px solid rgba(255, 255, 255, 0.2));
+            border-radius: var(--radius, 12px);
+            padding: 24px;
+            max-width: 460px;
+            width: 90%;
+            max-height: 82vh;
+            overflow-y: auto;
+            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+            text-align: left;
+        }
+        .rules-content h2 {
+            font-size: 20px;
+            margin-bottom: 12px;
+            color: var(--primary, #00fff0);
+        }
+        .rules-section {
+            margin-bottom: 14px;
+        }
+        .rules-section h3 {
+            font-size: 15px;
+            margin-bottom: 6px;
+            color: var(--secondary, #80deea);
+        }
+        .rules-section p, .rules-section li {
+            font-size: 13.5px;
+            line-height: 1.6;
+            color: var(--text, #e0e0e0);
+        }
+        .rules-section ul {
+            padding-left: 18px;
+            margin: 4px 0;
+        }
+        .rules-close-btn {
+            width: 100%;
+            margin-top: 10px;
+            padding: 10px 16px;
+            border-radius: var(--radius, 8px);
+            background: var(--primary, #00fff0);
+            color: #0a0a0f;
+            font-weight: 700;
+            border: none;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
     </style>
 </head>
 <body data-theme="cyberpunk">
@@ -1089,7 +1201,7 @@
 
             const urlTheme = getThemeFromURL();
             const savedTheme = urlTheme || localStorage.getItem('game-theme') || 'cyberpunk';
-            document.body.setAttribute('data-theme', savedTheme);
+            document.documentElement.setAttribute('data-theme', savedTheme); document.body.setAttribute('data-theme', savedTheme); localStorage.setItem('game-theme', savedTheme);
 
             // 游戏状态
             let board = [], solution = [], givenCells = [];
@@ -1493,6 +1605,10 @@
                 const bonusPoints = Math.max(0, 1000 - elapsedSeconds * 2);
                 score += bonusPoints;
                 updateScoreDisplay();
+                const bestScore = parseInt(localStorage.getItem('sudoku_best_score') || '0');
+                if (score > bestScore) localStorage.setItem('sudoku_best_score', score);
+                const bestTime = parseInt(localStorage.getItem('sudoku_best_time') || '999999');
+                if (elapsedSeconds < bestTime) localStorage.setItem('sudoku_best_time', elapsedSeconds);
                 showMessage(`[WIN] 恭喜！你完成了数独！获得 ${bonusPoints} 分奖励！总用时 ${formatTime(elapsedSeconds)}`, 'success');
                 const table = document.getElementById('sudokuGrid');
                 const cells = table.querySelectorAll('td');
@@ -1590,5 +1706,30 @@
             init();
         })();
     </script>
+
+    <button class="uni-help-btn" id="uniHelpBtn" title="游戏规则" aria-label="游戏规则" style="right: 120px; " onclick="document.getElementById('rulesModal').classList.add('active')">❓</button>
+    <div class="rules-modal" id="rulesModal" onclick="if(event.target===this)this.classList.remove('active')">
+        <div class="rules-content" style="">
+            <h2>🎯 数独 - 游戏规则</h2>
+            <div class="rules-section">
+                <h3>🏆 游戏目标</h3>
+                <p>在 9×9 的网格中填入数字 1–9，使每一行、每一列和每一个 3×3 粗线宫格内的数字均不重复。</p>
+            </div>
+            <div class="rules-section">
+                <h3>📋 基本规则</h3>
+                <ul><li>每道谜题具有唯一解，初始给定的数字不可修改。</li><li>每行、每列、每个 3×3 九宫格必须恰好包含 1 到 9 各一次。</li><li>每局最多允许填错 3 次，错误满 3 次则游戏结束。</li></ul>
+            </div>
+            <div class="rules-section">
+                <h3>🎮 操作方式</h3>
+                <ul><li>桌面端：点击选中单元格后，使用键盘数字键 1–9 输入，Backspace/Delete 擦除，方向键移动焦点。</li><li>移动端：点击选中单元格后，点击下方数字键盘 1–9 或擦除按钮操作；支持“验证”、“提示”、“撤销”。</li></ul>
+            </div>
+            <div class="rules-section">
+                <h3>💡 策略技巧</h3>
+                <ul><li>先从已知数字最多的行、列或九宫格开始排除（唯一余数法与宫内排除法）。</li><li>遇到卡点时可使用“提示”功能，但每次提示会扣除 5 分。</li></ul>
+            </div>
+            <button class="rules-close-btn" onclick="document.getElementById('rulesModal').classList.remove('active')">开始游戏</button>
+        </div>
+    </div>
+
 </body>
 </html>

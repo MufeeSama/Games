@@ -617,6 +617,118 @@
                 margin-left: 17px;
             }
         }
+    
+        /* Unified Rules Modal & Help Button */
+        .uni-help-btn {
+            position: fixed;
+            top: 20px;
+            right: 84px;
+            z-index: 100;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--bg-panel, rgba(20, 20, 30, 0.85));
+            border: var(--card-border, 1px solid rgba(255, 255, 255, 0.25));
+            color: var(--primary, #00fff0);
+            font-size: 18px;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+        }
+        .uni-help-btn:hover {
+            transform: scale(1.08);
+            opacity: 0.95;
+        }
+        .uni-sound-btn {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 100;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--bg-panel, rgba(20, 20, 30, 0.85));
+            border: var(--card-border, 1px solid rgba(255, 255, 255, 0.25));
+            color: var(--primary, #00fff0);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+        }
+        .uni-sound-btn:hover {
+            transform: scale(1.08);
+        }
+        .rules-modal {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(4px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 200;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.25s ease;
+        }
+        .rules-modal.active {
+            opacity: 1;
+            visibility: visible;
+        }
+        .rules-content {
+            background: var(--bg-panel, #1e222d);
+            color: var(--text, #f0f0f0);
+            border: var(--card-border, 1px solid rgba(255, 255, 255, 0.2));
+            border-radius: var(--radius, 12px);
+            padding: 24px;
+            max-width: 460px;
+            width: 90%;
+            max-height: 82vh;
+            overflow-y: auto;
+            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+            text-align: left;
+        }
+        .rules-content h2 {
+            font-size: 20px;
+            margin-bottom: 12px;
+            color: var(--primary, #00fff0);
+        }
+        .rules-section {
+            margin-bottom: 14px;
+        }
+        .rules-section h3 {
+            font-size: 15px;
+            margin-bottom: 6px;
+            color: var(--secondary, #80deea);
+        }
+        .rules-section p, .rules-section li {
+            font-size: 13.5px;
+            line-height: 1.6;
+            color: var(--text, #e0e0e0);
+        }
+        .rules-section ul {
+            padding-left: 18px;
+            margin: 4px 0;
+        }
+        .rules-close-btn {
+            width: 100%;
+            margin-top: 10px;
+            padding: 10px 16px;
+            border-radius: var(--radius, 8px);
+            background: var(--primary, #00fff0);
+            color: #0a0a0f;
+            font-weight: 700;
+            border: none;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
     </style>
 </head>
 <body data-theme="cyberpunk">
@@ -932,6 +1044,8 @@
             const icon = document.getElementById('modal-icon');
             if (playerWon) {
                 sound.playWin();
+                const bestMoves = parseInt(localStorage.getItem('trapcat_best_moves') || '9999');
+                if (steps < bestMoves) localStorage.setItem('trapcat_best_moves', steps);
                 icon.innerHTML = SVG_CAT_HAPPY;
                 title.innerText = "你赢了！";
                 desc.innerHTML = `太棒了！你仅用了 <b style="color:var(--primary)">${steps}</b> 步就成功围住了小猫。`;
@@ -964,14 +1078,39 @@
 
         function setTheme(themeName) {
             document.body.setAttribute('data-theme', themeName);
-            localStorage.setItem('trapcat-theme', themeName);
+            localStorage.setItem('game-theme', themeName);
         }
 
         const urlTheme = getThemeFromURL();
-        const savedTheme = urlTheme || localStorage.getItem('trapcat-theme') || 'cyberpunk';
-        document.body.setAttribute('data-theme', savedTheme);
+        const savedTheme = urlTheme || localStorage.getItem('game-theme') || 'cyberpunk';
+        document.documentElement.setAttribute('data-theme', savedTheme); document.body.setAttribute('data-theme', savedTheme); localStorage.setItem('game-theme', savedTheme);
 
         initGame();
     </script>
+
+    <button class="uni-help-btn" id="uniHelpBtn" title="游戏规则" aria-label="游戏规则" style="right: 76px; " onclick="document.getElementById('rulesModal').classList.add('active')">❓</button>
+    <div class="rules-modal" id="rulesModal" onclick="if(event.target===this)this.classList.remove('active')">
+        <div class="rules-content" style="">
+            <h2>🎯 围小猫 - 游戏规则</h2>
+            <div class="rules-section">
+                <h3>🏆 游戏目标</h3>
+                <p>在六边形网格棋盘上放置盾牌路障，将小猫彻底包围，阻止它逃到棋盘边缘。</p>
+            </div>
+            <div class="rules-section">
+                <h3>📋 基本规则</h3>
+                <ul><li>玩家每次点击一个浅色空圆点放置路障，小猫随后向相邻的空位移动一步。</li><li>小猫采用广度优先搜索（BFS）智能寻找逃向棋盘边缘的最短路径。</li><li>若小猫到达棋盘最外圈边缘则玩家失败；若小猫无路可走或被完全围困则玩家获胜。</li></ul>
+            </div>
+            <div class="rules-section">
+                <h3>🎮 操作方式</h3>
+                <ul><li>鼠标/触屏：直接点击棋盘上的空圆点即可放置路障。</li><li>顶部下拉框支持切换简单、普通、困难、深渊（0初始路障）四档难度。</li></ul>
+            </div>
+            <div class="rules-section">
+                <h3>💡 策略技巧</h3>
+                <ul><li>切忌紧贴小猫身后堵截，应当提前在它前往边缘的咽喉要道远端布防。</li><li>利用场上已有的路障连成半月形包围圈，逐步缩小封锁范围。</li></ul>
+            </div>
+            <button class="rules-close-btn" onclick="document.getElementById('rulesModal').classList.remove('active')">开始游戏</button>
+        </div>
+    </div>
+
 </body>
 </html>

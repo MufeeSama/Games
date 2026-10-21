@@ -5,6 +5,20 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>飞花令 - 古风诗词对决</title>
     <style>
+
+        /* 11 主题支持（适配古风棋盘/竹简/宣纸背景色与外框氛围） */
+        [data-theme="cyberpunk"] { --theme-bg: radial-gradient(circle, #1a1a2e, #0a0a0f); --theme-accent: #00fff0; }
+        [data-theme="ocean-depths"] { --theme-bg: linear-gradient(180deg, #0a1628 0%, #1a3a52 50%, #0d2137 100%); --theme-accent: #4dd0e1; }
+        [data-theme="sunset-boulevard"] { --theme-bg: linear-gradient(135deg, #2d1b2e 0%, #1a1a2e 50%, #16213e 100%); --theme-accent: #ff6b6b; }
+        [data-theme="forest-canopy"] { --theme-bg: linear-gradient(160deg, #1a2f1a 0%, #2d4a2b 50%, #1e3d1e 100%); --theme-accent: #a5d6a7; }
+        [data-theme="modern-minimalist"] { --theme-bg: linear-gradient(135deg, #f5f5f5 0%, #e8e8e8 100%); --theme-accent: #212529; }
+        [data-theme="golden-hour"] { --theme-bg: linear-gradient(135deg, #2c2416 0%, #3d3020 50%, #2a2015 100%); --theme-accent: #d4af37; }
+        [data-theme="arctic-frost"] { --theme-bg: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 50%, #e1f5fe 100%); --theme-accent: #1976d2; }
+        [data-theme="desert-rose"] { --theme-bg: linear-gradient(135deg, #2d1f24 0%, #3d282e 50%, #2d1f24 100%); --theme-accent: #e8b4b8; }
+        [data-theme="tech-innovation"] { --theme-bg: radial-gradient(circle, #21262d, #161b22); --theme-accent: #58a6ff; }
+        [data-theme="botanical-garden"] { --theme-bg: linear-gradient(135deg, #f5f7f2 0%, #e8efe2 100%); --theme-accent: #2e7d32; }
+        [data-theme="midnight-galaxy"] { --theme-bg: radial-gradient(ellipse at top, #1b1035 0%, #0d061a 100%); --theme-accent: #b388ff; }
+
         :root {
             --paper-bg: #f5eedc;
             --ink-dark: #2c2e2f;
@@ -341,9 +355,121 @@
             .btn-home { top: 10px; left: auto; right: 10px; transform: none; padding: 8px 14px; font-size: 12px; }
             .btn-sound { top: 10px; right: 10px; padding: 8px; display: none; }
         }
+    
+        /* Unified Rules Modal & Help Button */
+        .uni-help-btn {
+            position: fixed;
+            top: 20px;
+            right: 84px;
+            z-index: 100;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--bg-panel, rgba(20, 20, 30, 0.85));
+            border: var(--card-border, 1px solid rgba(255, 255, 255, 0.25));
+            color: var(--primary, #00fff0);
+            font-size: 18px;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+        }
+        .uni-help-btn:hover {
+            transform: scale(1.08);
+            opacity: 0.95;
+        }
+        .uni-sound-btn {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 100;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--bg-panel, rgba(20, 20, 30, 0.85));
+            border: var(--card-border, 1px solid rgba(255, 255, 255, 0.25));
+            color: var(--primary, #00fff0);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+        }
+        .uni-sound-btn:hover {
+            transform: scale(1.08);
+        }
+        .rules-modal {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(4px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 200;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.25s ease;
+        }
+        .rules-modal.active {
+            opacity: 1;
+            visibility: visible;
+        }
+        .rules-content {
+            background: var(--bg-panel, #1e222d);
+            color: var(--text, #f0f0f0);
+            border: var(--card-border, 1px solid rgba(255, 255, 255, 0.2));
+            border-radius: var(--radius, 12px);
+            padding: 24px;
+            max-width: 460px;
+            width: 90%;
+            max-height: 82vh;
+            overflow-y: auto;
+            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+            text-align: left;
+        }
+        .rules-content h2 {
+            font-size: 20px;
+            margin-bottom: 12px;
+            color: var(--primary, #00fff0);
+        }
+        .rules-section {
+            margin-bottom: 14px;
+        }
+        .rules-section h3 {
+            font-size: 15px;
+            margin-bottom: 6px;
+            color: var(--secondary, #80deea);
+        }
+        .rules-section p, .rules-section li {
+            font-size: 13.5px;
+            line-height: 1.6;
+            color: var(--text, #e0e0e0);
+        }
+        .rules-section ul {
+            padding-left: 18px;
+            margin: 4px 0;
+        }
+        .rules-close-btn {
+            width: 100%;
+            margin-top: 10px;
+            padding: 10px 16px;
+            border-radius: var(--radius, 8px);
+            background: var(--primary, #00fff0);
+            color: #0a0a0f;
+            font-weight: 700;
+            border: none;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
     </style>
 </head>
-<body>
+<body data-theme="cyberpunk">
 
     <a href="index.html" class="btn-home">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
@@ -530,13 +656,21 @@
             setTimeout(() => { toastEl.style.opacity = '0'; }, 2500);
         }
 
+        function escapeHTML(str) {
+            return String(str).replace(/[&<>"']/g, function(ch) {
+                return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch];
+            });
+        }
+
         function renderMessage(text, isAI) {
             const wrapper = document.createElement('div');
             wrapper.className = 'msg-bubble ' + (isAI ? 'msg-wrapper-ai' : 'msg-wrapper-player');
             const bubble = document.createElement('div');
             bubble.className = isAI ? 'msg-ai' : 'msg-player';
-            const regex = new RegExp(currentKeyword, 'g');
-            const highlighted = text.replace(regex, '<span class="kw-highlight">' + currentKeyword + '</span>');
+            const safeText = escapeHTML(text);
+            const safeKw = escapeHTML(currentKeyword);
+            const regex = new RegExp(safeKw, 'g');
+            const highlighted = safeText.replace(regex, '<span class="kw-highlight">' + safeKw + '</span>');
             bubble.innerHTML = (isAI
                 ? '<span class="sender">墨客</span>' + highlighted
                 : '<span class="sender">阁下</span>' + highlighted);
@@ -577,7 +711,10 @@
                     resolve(poetryDB[keyword]);
                     return;
                 }
+                var existingScript = document.querySelector('script[data-poetry-kw="' + keyword + '"]');
+                if (existingScript) existingScript.remove();
                 var script = document.createElement('script');
+                script.dataset.poetryKw = keyword;
                 script.src = 'poetry_' + keyword + '.js';
                 script.onload = function() {
                     var dataVar = 'poetryData_' + keyword;
@@ -590,6 +727,7 @@
                     }
                 };
                 script.onerror = function() {
+                    script.remove();
                     reject(new Error('Failed to load poetry data for ' + keyword));
                 };
                 document.head.appendChild(script);
@@ -610,7 +748,7 @@
                     return;
                 }
 
-                var maxRange = Math.min(verses.length, 3000);
+                var maxRange = verses.length;
                 var availablePoems = [];
                 var attempts = 0;
                 while (availablePoems.length < 50 && attempts < maxRange) {
@@ -676,9 +814,9 @@
             }
 
             var cleanText = stripPunctuation(text);
-            if (cleanText.length < 3) {
+            if (cleanText.length < 4 || cleanText.length > 32 || !/^[\u4e00-\u9fa5]+$/.test(cleanText)) {
                 soundEngine.playError();
-                showToast("诗句过短，请查证");
+                showToast("请输入规范的古诗词句（4-32个汉字）");
                 return;
             }
 
@@ -693,7 +831,7 @@
             var matchedDBPoem = "";
             for (var i = 0; i < verses.length; i++) {
                 var cleanDBText = stripPunctuation(verses[i]);
-                if (cleanDBText.includes(cleanText) || cleanText.includes(cleanDBText)) {
+                if (cleanDBText.includes(cleanText)) {
                     isValidPoem = true;
                     matchedDBPoem = cleanDBText;
                     break;
@@ -751,6 +889,8 @@
 
         function endGame(playerWon, reason) {
             stopTimer();
+            var bestRounds = parseInt(localStorage.getItem('feihua_best_rounds') || '0');
+            if (rounds > bestRounds) localStorage.setItem('feihua_best_rounds', rounds);
             if (playerWon) soundEngine.playWin();
             else soundEngine.playLose();
             showScreen('result');
@@ -777,10 +917,38 @@
         });
 
         var urlTheme = new URLSearchParams(window.location.search).get('theme');
-        var savedTheme = urlTheme || localStorage.getItem('game-theme') || 'cyberpunk';
+        var savedTheme = urlTheme || localStorage.getItem('game-theme') || localStorage.getItem('theme') || 'cyberpunk';
+        document.documentElement.setAttribute('data-theme', savedTheme);
+        document.documentElement.setAttribute('data-theme', savedTheme); document.body.setAttribute('data-theme', savedTheme); localStorage.setItem('game-theme', savedTheme);
+        localStorage.setItem('game-theme', savedTheme);
         if (savedTheme === 'modern-minimalist' || savedTheme === 'arctic-frost') {
             document.body.style.backgroundColor = '#f0f0f0';
         }
     </script>
+
+    <button class="uni-help-btn" id="uniHelpBtn" title="游戏规则" aria-label="游戏规则" style="right: 84px; background: #f7f1e5; color: #2b2623; border: 2px solid #8c2222;" onclick="document.getElementById('rulesModal').classList.add('active')">❓</button>
+    <div class="rules-modal" id="rulesModal" onclick="if(event.target===this)this.classList.remove('active')">
+        <div class="rules-content" style="background: #f7f1e5; color: #2b2623; border: 2px solid #8c2222;">
+            <h2>🎯 飞花令 - 游戏规则</h2>
+            <div class="rules-section">
+                <h3>🏆 游戏目标</h3>
+                <p>围绕选定的飞花关键字（春、花、月、夜、山、水、风、雨、雪、酒、梦），与 AI 墨客轮流吟诵含该字的古诗词名句。</p>
+            </div>
+            <div class="rules-section">
+                <h3>📋 基本规则</h3>
+                <ul><li>每局选定一个关键字，双方轮流对出包含该关键字的古诗词名句（4–32 个汉字）。</li><li>所出诗句必须真实存在于古典诗词库中，且本局尚未被双方使用过。</li><li>每回合思考时间为 120 秒，超时未作答则判负；若 AI 词穷则玩家大获全胜。</li></ul>
+            </div>
+            <div class="rules-section">
+                <h3>🎮 操作方式</h3>
+                <ul><li>开局点击牌面选择本局飞花令关键字。</li><li>在底部输入框填写诗句，点击“出句”或按 Enter 键提交。</li></ul>
+            </div>
+            <div class="rules-section">
+                <h3>💡 策略技巧</h3>
+                <ul><li>无需输入整首古诗，只需输入包含关键字的上下联或单句（如“床前明月光，疑是地上霜”）。</li><li>记诵不同朝代含关键字的冷门佳句可大幅延长交锋轮次。</li></ul>
+            </div>
+            <button class="rules-close-btn" onclick="document.getElementById('rulesModal').classList.remove('active')">开始游戏</button>
+        </div>
+    </div>
+
 </body>
 </html>

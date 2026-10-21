@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>OTHELLO // 黑白棋</title>
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Share+Tech+Mono&family=Cinzel:wght@400;700&family=Playfair+Display:wght@400;700&family=Space+Mono:wght@400;700&family=Work+Sans:wght@400;700&family=Crimson+Text:wght@400;700&family=Noto+Serif+SC:wght@400;700&family=Noto+Sans+SC:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -489,7 +489,119 @@ h2 {
   border-color: var(--secondary);
 }
 
-</style>
+
+        /* Unified Rules Modal & Help Button */
+        .uni-help-btn {
+            position: fixed;
+            top: 20px;
+            right: 84px;
+            z-index: 100;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--bg-panel, rgba(20, 20, 30, 0.85));
+            border: var(--card-border, 1px solid rgba(255, 255, 255, 0.25));
+            color: var(--primary, #00fff0);
+            font-size: 18px;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+        }
+        .uni-help-btn:hover {
+            transform: scale(1.08);
+            opacity: 0.95;
+        }
+        .uni-sound-btn {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 100;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--bg-panel, rgba(20, 20, 30, 0.85));
+            border: var(--card-border, 1px solid rgba(255, 255, 255, 0.25));
+            color: var(--primary, #00fff0);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+        }
+        .uni-sound-btn:hover {
+            transform: scale(1.08);
+        }
+        .rules-modal {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(4px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 200;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.25s ease;
+        }
+        .rules-modal.active {
+            opacity: 1;
+            visibility: visible;
+        }
+        .rules-content {
+            background: var(--bg-panel, #1e222d);
+            color: var(--text, #f0f0f0);
+            border: var(--card-border, 1px solid rgba(255, 255, 255, 0.2));
+            border-radius: var(--radius, 12px);
+            padding: 24px;
+            max-width: 460px;
+            width: 90%;
+            max-height: 82vh;
+            overflow-y: auto;
+            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+            text-align: left;
+        }
+        .rules-content h2 {
+            font-size: 20px;
+            margin-bottom: 12px;
+            color: var(--primary, #00fff0);
+        }
+        .rules-section {
+            margin-bottom: 14px;
+        }
+        .rules-section h3 {
+            font-size: 15px;
+            margin-bottom: 6px;
+            color: var(--secondary, #80deea);
+        }
+        .rules-section p, .rules-section li {
+            font-size: 13.5px;
+            line-height: 1.6;
+            color: var(--text, #e0e0e0);
+        }
+        .rules-section ul {
+            padding-left: 18px;
+            margin: 4px 0;
+        }
+        .rules-close-btn {
+            width: 100%;
+            margin-top: 10px;
+            padding: 10px 16px;
+            border-radius: var(--radius, 8px);
+            background: var(--primary, #00fff0);
+            color: #0a0a0f;
+            font-weight: 700;
+            border: none;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+    </style>
 </head>
 <body data-theme="cyberpunk">
 
@@ -536,7 +648,7 @@ function getThemeFromURL() {
 
 const urlTheme = getThemeFromURL();
 const savedTheme = urlTheme || localStorage.getItem('game-theme') || 'cyberpunk';
-document.body.setAttribute('data-theme', savedTheme);
+document.documentElement.setAttribute('data-theme', savedTheme); document.body.setAttribute('data-theme', savedTheme); localStorage.setItem('game-theme', savedTheme);
 
 class SoundEngine {
   constructor() {
@@ -752,6 +864,7 @@ class OthelloGame {
 }
 
 const game = new OthelloGame();
+let aiTimer = null;
 
 function render() {
   const blackScore = game.board.filter(x => x === 1).length;
@@ -777,9 +890,17 @@ function render() {
 
   const statusEl = document.getElementById('status');
   if (game.gameOver) {
-    if (blackScore > whiteScore) statusEl.textContent = 'BLACK WINS!';
-    else if (whiteScore > blackScore) statusEl.textContent = 'WHITE WINS!';
-    else statusEl.textContent = 'DRAW!';
+    if (blackScore > whiteScore) {
+      statusEl.textContent = 'BLACK WINS!';
+      sound.playWin();
+      const prev = parseInt(localStorage.getItem('othello_best_score') || '0');
+      if (blackScore > prev) localStorage.setItem('othello_best_score', blackScore);
+    } else if (whiteScore > blackScore) {
+      statusEl.textContent = 'WHITE WINS!';
+      sound.playLose();
+    } else {
+      statusEl.textContent = 'DRAW!';
+    }
   } else {
     statusEl.textContent = game.currentPlayer === 1 ? "BLACK'S TURN" : "WHITE'S TURN";
   }
@@ -812,7 +933,7 @@ function handleMove(index) {
 
     // AI Turn
     if (!game.gameOver && game.currentPlayer === 2) {
-      setTimeout(aiMove, 600);
+      clearTimeout(aiTimer); aiTimer = setTimeout(aiMove, 600);
     }
   }
 }
@@ -856,7 +977,7 @@ function aiMove() {
       if (game.getValidMoves(2).length === 0) {
         game.gameOver = true;
       } else {
-        setTimeout(aiMove, 600);
+        clearTimeout(aiTimer); aiTimer = setTimeout(aiMove, 600);
       }
     }
     render();
@@ -864,11 +985,37 @@ function aiMove() {
 }
 
 document.getElementById('btnNew').addEventListener('click', () => {
+  clearTimeout(aiTimer);
   game.init();
   render();
 });
 
 render();
 </script>
+
+    <button class="uni-help-btn" id="uniHelpBtn" title="游戏规则" aria-label="游戏规则" style="right: 120px; " onclick="document.getElementById('rulesModal').classList.add('active')">❓</button>
+    <div class="rules-modal" id="rulesModal" onclick="if(event.target===this)this.classList.remove('active')">
+        <div class="rules-content" style="">
+            <h2>🎯 黑白棋 (奥赛罗) - 游戏规则</h2>
+            <div class="rules-section">
+                <h3>🏆 游戏目标</h3>
+                <p>通过夹击翻转对手棋子，在对局结束时让己方（黑棋）在棋盘上的棋子数多于白棋（AI）。</p>
+            </div>
+            <div class="rules-section">
+                <h3>📋 基本规则</h3>
+                <ul><li>玩家执黑先行，落子位置必须能在横、竖、斜任意方向上与己方已有棋子夹住至少一颗对方棋子。</li><li>被夹住的所有对方棋子会立即翻转为己方颜色。</li><li>若某一方无合法位置可下则自动跳过回合；双方均无子可下或棋盘填满时结算胜负。</li></ul>
+            </div>
+            <div class="rules-section">
+                <h3>🎮 操作方式</h3>
+                <ul><li>鼠标/触屏：点击棋盘上带有高亮圆点提示的合法空格即可落子。</li><li>右侧面板实时显示双方棋子数量，点击 New Game 可随时重开。</li></ul>
+            </div>
+            <div class="rules-section">
+                <h3>💡 策略技巧</h3>
+                <ul><li>四角（Corner）一旦占领永远不会被翻转，是兵家必争之地！</li><li>避免在角落相邻的危险格（X-square / C-square）轻易落子，以免把角落让给 AI。</li></ul>
+            </div>
+            <button class="rules-close-btn" onclick="document.getElementById('rulesModal').classList.remove('active')">开始游戏</button>
+        </div>
+    </div>
+
 </body>
 </html>
