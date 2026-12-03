@@ -1,0 +1,10 @@
+*.bak
+*.zip
+
+# AOCI 认知层本地配置（索引尚未建立，暂不入库）
+.aoci/
+aoci.txt
+aoci.meta.txt
+aoci.code.txt
+AGENTS.md
+.gitattributes

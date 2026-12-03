@@ -4,7 +4,18 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>2048 // CYBERPUNK EDITION</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<script>
+/* 在 CSS 解析前同步读取主题，避免 FOUC */
+(function () {
+  var t = new URLSearchParams(window.location.search).get('theme')
+    || localStorage.getItem('game-theme')
+    || 'cyberpunk';
+  document.documentElement.setAttribute('data-theme', t);
+})();
+</script>
 <style>
 /* ============================================
    BASE VARIABLES & RESET
@@ -393,25 +404,58 @@ h1 {
   box-shadow: var(--glow-primary);
 }
 
-.modal {
-  display: none;
+.uni-sound-btn {
   position: fixed;
-  z-index: 1000;
-  left: 0;
-  top: 0;
-  width: 100%;
-  height: 100%;
-  background-color: rgba(0, 0, 0, 0.85);
-  backdrop-filter: blur(5px);
-}
-
-.modal.show {
+  top: 20px;
+  right: 20px;
+  z-index: 100;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--bg-panel);
+  border: var(--panel-border);
+  color: var(--primary);
+  cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
+  transition: all 0.2s ease;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
 }
 
-.modal-content {
+.uni-sound-btn:hover {
+  transform: scale(1.08);
+}
+
+dialog.help-dialog {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  border: none;
+  padding: 0;
+  background: transparent;
+}
+
+dialog.help-dialog[open] {
+  display: grid;
+  place-items: center;
+}
+
+dialog.help-dialog::backdrop {
+  background-color: rgba(0, 0, 0, 0.85);
+  backdrop-filter: blur(5px);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+dialog.help-dialog:modal {
+  overscroll-behavior: contain;
+}
+
+.help-content {
   background: var(--bg-panel);
   border: var(--panel-border);
   border-radius: var(--panel-radius);
@@ -425,7 +469,7 @@ h1 {
   backdrop-filter: blur(20px);
 }
 
-.modal-close {
+.help-close-btn {
   position: absolute;
   top: 15px;
   right: 20px;
@@ -435,14 +479,16 @@ h1 {
   cursor: pointer;
   transition: all 0.3s ease;
   line-height: 1;
+  background: none;
+  border: none;
 }
 
-.modal-close:hover {
+.help-close-btn:hover {
   color: var(--secondary);
   text-shadow: 0 0 10px var(--secondary);
 }
 
-.modal-content h2 {
+.help-content h2 {
   font-family: var(--font-display);
   color: var(--primary);
   font-size: 24px;
@@ -452,7 +498,7 @@ h1 {
   padding-bottom: 10px;
 }
 
-.modal-content h2:not(:first-child) {
+.help-content h2:not(:first-child) {
   margin-top: 30px;
 }
 
@@ -532,19 +578,32 @@ h1 {
 }
 
 /* Game Over Modal */
-.gameover-modal {
-  display: none;
+.gameover-dialog {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.85);
-  backdrop-filter: blur(8px);
-  z-index: 1000;
-  align-items: center;
-  justify-content: center;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  border: none;
+  padding: 0;
+  background: transparent;
 }
 
-.gameover-modal.show {
-  display: flex;
+.gameover-dialog[open] {
+  display: grid;
+  place-items: center;
+}
+
+.gameover-dialog::backdrop {
+  background: rgba(0, 0, 0, 0.85);
+  backdrop-filter: blur(8px);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+.gameover-dialog:modal {
+  overscroll-behavior: contain;
 }
 
 .gameover-content {
@@ -688,121 +747,9 @@ h1 {
   }
 }
 
-
-        /* Unified Rules Modal & Help Button */
-        .uni-help-btn {
-            position: fixed;
-            top: 20px;
-            right: 84px;
-            z-index: 100;
-            width: 40px;
-            height: 40px;
-            border-radius: 50%;
-            background: var(--bg-panel, rgba(20, 20, 30, 0.85));
-            border: var(--card-border, 1px solid rgba(255, 255, 255, 0.25));
-            color: var(--primary, #00fff0);
-            font-size: 18px;
-            font-weight: 700;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            transition: all 0.2s ease;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
-        }
-        .uni-help-btn:hover {
-            transform: scale(1.08);
-            opacity: 0.95;
-        }
-        .uni-sound-btn {
-            position: fixed;
-            top: 20px;
-            right: 20px;
-            z-index: 100;
-            width: 40px;
-            height: 40px;
-            border-radius: 50%;
-            background: var(--bg-panel, rgba(20, 20, 30, 0.85));
-            border: var(--card-border, 1px solid rgba(255, 255, 255, 0.25));
-            color: var(--primary, #00fff0);
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            transition: all 0.2s ease;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
-        }
-        .uni-sound-btn:hover {
-            transform: scale(1.08);
-        }
-        .rules-modal {
-            position: fixed;
-            inset: 0;
-            background: rgba(0, 0, 0, 0.8);
-            backdrop-filter: blur(4px);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            z-index: 200;
-            opacity: 0;
-            visibility: hidden;
-            transition: all 0.25s ease;
-        }
-        .rules-modal.active {
-            opacity: 1;
-            visibility: visible;
-        }
-        .rules-content {
-            background: var(--bg-panel, #1e222d);
-            color: var(--text, #f0f0f0);
-            border: var(--card-border, 1px solid rgba(255, 255, 255, 0.2));
-            border-radius: var(--radius, 12px);
-            padding: 24px;
-            max-width: 460px;
-            width: 90%;
-            max-height: 82vh;
-            overflow-y: auto;
-            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
-            text-align: left;
-        }
-        .rules-content h2 {
-            font-size: 20px;
-            margin-bottom: 12px;
-            color: var(--primary, #00fff0);
-        }
-        .rules-section {
-            margin-bottom: 14px;
-        }
-        .rules-section h3 {
-            font-size: 15px;
-            margin-bottom: 6px;
-            color: var(--secondary, #80deea);
-        }
-        .rules-section p, .rules-section li {
-            font-size: 13.5px;
-            line-height: 1.6;
-            color: var(--text, #e0e0e0);
-        }
-        .rules-section ul {
-            padding-left: 18px;
-            margin: 4px 0;
-        }
-        .rules-close-btn {
-            width: 100%;
-            margin-top: 10px;
-            padding: 10px 16px;
-            border-radius: var(--radius, 8px);
-            background: var(--primary, #00fff0);
-            color: #0a0a0f;
-            font-weight: 700;
-            border: none;
-            cursor: pointer;
-            font-size: 14px;
-        }
-
 </style>
 </head>
-<body data-theme="cyberpunk">
+<body>
 
 <a href="index.html" class="back-btn">
   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
@@ -854,10 +801,10 @@ h1 {
   <button class="btn" id="btnHelp">HOW TO PLAY</button>
 </div>
 
-<div id="helpModal" class="modal">
-  <div class="modal-content">
-    <span class="modal-close">&times;</span>
-    <h2>游戏规则</h2>
+<dialog id="helpDialog" class="help-dialog" aria-labelledby="helpTitle">
+  <div class="help-content">
+    <button type="button" class="help-close-btn" id="helpCloseBtn" aria-label="关闭">&times;</button>
+    <h2 id="helpTitle">游戏规则</h2>
     <div class="help-section">
       <h3>🎯 游戏目标</h3>
       <p>通过合并相同数字的方块，最终得到 <strong>2048</strong> 这个数字！</p>
@@ -905,16 +852,21 @@ h1 {
       </ul>
     </div>
   </div>
-</div>
+</dialog>
 
-<div id="gameoverModal" class="gameover-modal">
+<dialog id="gameoverDialog" class="gameover-dialog" aria-labelledby="gameoverTitle">
   <div class="gameover-content">
-    <h2>🎮 游戏结束！</h2>
+    <h2 id="gameoverTitle">🎮 游戏结束！</h2>
     <p>最终得分：<strong id="finalScore">0</strong></p>
     <p>最高得分：<strong id="finalBest">0</strong></p>
     <button class="btn" id="btnRestart">再来一局</button>
   </div>
-</div>
+</dialog>
+
+    <button class="uni-sound-btn" id="uniSoundBtn" title="音效开关" aria-label="音效开关">
+        <svg id="uniSoundOn" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg>
+        <svg id="uniSoundOff" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line></svg>
+    </button>
 
 <script>
 // SoundEngine copy (will move to separate file if possible, for now inline)
@@ -945,15 +897,7 @@ class SoundEngine {
   playMerge() { this.playTone(800, 0.1, 'sine', 0.2); }
 }
 
-// Theme loading logic
-function getThemeFromURL() {
-  const params = new URLSearchParams(window.location.search);
-  return params.get('theme');
-}
-
-const urlTheme = getThemeFromURL();
-const savedTheme = urlTheme || localStorage.getItem('game-theme') || 'cyberpunk';
-document.documentElement.setAttribute('data-theme', savedTheme); document.body.setAttribute('data-theme', savedTheme); localStorage.setItem('game-theme', savedTheme);
+// Theme loading logic lives in <head> (FOUC prevention); no duplicate here.
 
 const sound = new SoundEngine();
 const uniSoundBtn = document.getElementById('uniSoundBtn');
@@ -1057,7 +1001,7 @@ class Game2048 {
       this.addRandomTile();
       if (this.score > this.bestScore) {
         this.bestScore = this.score;
-        localStorage.setItem('2048-best', this.bestScore); localStorage.setItem('2048_best_score', this.bestScore);
+        localStorage.setItem('2048-best', this.bestScore);
       }
     }
     return moved;
@@ -1085,11 +1029,34 @@ class Game2048 {
 const game = new Game2048();
 const tileContainer = document.getElementById('tileContainer');
 
+const helpDialog = document.getElementById('helpDialog');
+const gameoverDialog = document.getElementById('gameoverDialog');
+const helpCloseBtn = document.getElementById('helpCloseBtn');
+const btnHelp = document.getElementById('btnHelp');
+
+btnHelp.addEventListener('click', () => {
+  helpDialog.showModal();
+});
+
+helpCloseBtn.addEventListener('click', () => {
+  helpDialog.close();
+});
+
+/* 点击遮罩关闭（closedby 属性尚未进入 Baseline，这里手动实现） */
+helpDialog.addEventListener('click', (e) => {
+  if (e.target === helpDialog) helpDialog.close();
+});
+
+/* 游戏结束后按 Esc 关闭结算弹窗，直接开新局 */
+gameoverDialog.addEventListener('close', () => {
+  if (game.isGameOver()) restartGame();
+});
+
 function render() {
   document.getElementById('score').textContent = game.score;
   document.getElementById('bestScore').textContent = game.bestScore;
 
-  tileContainer.innerHTML = '';
+  tileContainer.replaceChildren();
   game.grid.forEach((val, idx) => {
     if (val !== null) {
       const r = Math.floor(idx / 4);
@@ -1116,13 +1083,14 @@ function handleMove(direction) {
 function showGameOver() {
   document.getElementById('finalScore').textContent = game.score;
   document.getElementById('finalBest').textContent = game.bestScore;
-  document.getElementById('gameoverModal').classList.add('show');
+  document.getElementById('gameoverDialog').showModal();
 }
 
 function restartGame() {
-  document.getElementById('gameoverModal').classList.remove('show');
   game.init();
   render();
+  // 先重置再关闭：close 事件里 isGameOver() 已为 false，不会再次触发重开
+  document.getElementById('gameoverDialog').close();
 }
 
 document.getElementById('btnNew').addEventListener('click', restartGame);
@@ -1136,38 +1104,8 @@ document.querySelectorAll('.dir-btn').forEach(btn => {
   });
 });
 
-const modal = document.getElementById('helpModal');
-const btnHelp = document.getElementById('btnHelp');
-const closeBtn = document.querySelector('.modal-close');
-
-btnHelp.addEventListener('click', () => {
-  modal.classList.add('show');
-});
-
-closeBtn.addEventListener('click', () => {
-  modal.classList.remove('show');
-});
-
-modal.addEventListener('click', (e) => {
-  if (e.target === modal) {
-    modal.classList.remove('show');
-  }
-});
-
 document.addEventListener('keydown', (e) => {
-  const gameoverModal = document.getElementById('gameoverModal');
-  if (e.key === 'Escape') {
-    if (gameoverModal.classList.contains('show')) {
-      restartGame();
-      return;
-    }
-    if (modal.classList.contains('show')) {
-      modal.classList.remove('show');
-      return;
-    }
-  }
-
-  if (modal.classList.contains('show') || gameoverModal.classList.contains('show')) return;
+  if (helpDialog.open || gameoverDialog.open) return;
 
   let direction = -1;
   if (e.key === 'ArrowUp' || e.key === 'w') direction = 0;
@@ -1210,10 +1148,5 @@ document.addEventListener('touchend', (e) => {
 render();
 </script>
 
-    <button class="uni-sound-btn" id="uniSoundBtn" title="音效开关" aria-label="音效开关">
-        <svg id="uniSoundOn" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
-        <svg id="uniSoundOff" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
-    </button>
-
-</body>
+    </body>
 </html>
