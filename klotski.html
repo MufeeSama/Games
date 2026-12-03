@@ -4,7 +4,18 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>华容道 - 经典益智游戏</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Share+Tech+Mono&family=Cinzel:wght@400;700&family=Playfair+Display:wght@400;700&family=Space+Mono:wght@400;700&family=Work+Sans:wght@400;700&family=Crimson+Text:wght@400;700&family=Noto+Serif+SC:wght@400;700&family=Noto+Sans+SC:wght@400;700&family=Ma+Shan+Zheng&family=ZCOOL+XiaoWei&display=swap" rel="stylesheet">
+    <script>
+    /* 在 CSS 解析前同步应用主题，避免 FOUC */
+    (function () {
+      var t = new URLSearchParams(window.location.search).get('theme')
+        || localStorage.getItem('game-theme')
+        || 'cyberpunk';
+      document.documentElement.setAttribute('data-theme', t);
+    })();
+    </script>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
 
@@ -981,7 +992,7 @@
         .help-btn { right: 72px !important; }
     </style>
 </head>
-<body data-theme="cyberpunk">
+<body>
     <a href="index.html" class="back-btn">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
         <span>返回</span>
@@ -1233,10 +1244,10 @@
 
         const urlTheme = getThemeFromURL();
         const savedTheme = urlTheme || localStorage.getItem('game-theme') || 'cyberpunk';
-        document.documentElement.setAttribute('data-theme', savedTheme); document.body.setAttribute('data-theme', savedTheme); localStorage.setItem('game-theme', savedTheme);
+        localStorage.setItem('game-theme', savedTheme);
 
         function createBoard() {
-            board.innerHTML = '';
+            board.replaceChildren();
             for (let i = 0; i < GRID_COLS * GRID_ROWS; i++) {
                 const cell = document.createElement('div');
                 cell.className = 'cell';
@@ -1246,7 +1257,7 @@
 
         function initLevel(levelIndex) {
             currentLevel = levelIndex;
-            blocks = JSON.parse(JSON.stringify(LEVELS[levelIndex].blocks));
+            blocks = structuredClone(LEVELS[levelIndex].blocks);
             moves = 0;
             selectedBlock = null;
             elapsedTime = 0;

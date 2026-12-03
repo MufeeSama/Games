@@ -4,6 +4,17 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>飞花令 - 古风诗词对决</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <script>
+    /* 在 CSS 解析前同步应用主题，避免 FOUC */
+    (function () {
+      var t = new URLSearchParams(window.location.search).get('theme')
+        || localStorage.getItem('game-theme')
+        || 'cyberpunk';
+      document.documentElement.setAttribute('data-theme', t);
+    })();
+    </script>
     <style>
 
         /* 11 主题支持（适配古风棋盘/竹简/宣纸背景色与外框氛围） */
@@ -81,10 +92,7 @@
             text-orientation: upright;
         }
 
-        ::-webkit-scrollbar { width: 6px; }
-        ::-webkit-scrollbar-track { background: transparent; }
-        ::-webkit-scrollbar-thumb { background: rgba(44, 46, 47, 0.2); border-radius: 10px; }
-
+        .chat-box, .rules-content { scrollbar-width: thin; scrollbar-color: rgba(44, 46, 47, 0.2) transparent; }
         @keyframes fadeInRise {
             from { opacity: 0; transform: translateY(10px); }
             to { opacity: 1; transform: translateY(0); }
@@ -469,7 +477,7 @@
 
     </style>
 </head>
-<body data-theme="cyberpunk">
+<body>
 
     <a href="index.html" class="btn-home">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
@@ -870,7 +878,7 @@
             currentKeywordEl.innerText = keyword;
             usedPoems.clear();
             rounds = 0;
-            chatBox.innerHTML = '';
+            chatBox.replaceChildren();
             playerInput.value = '';
 
             showScreen('game');
@@ -917,9 +925,7 @@
         });
 
         var urlTheme = new URLSearchParams(window.location.search).get('theme');
-        var savedTheme = urlTheme || localStorage.getItem('game-theme') || localStorage.getItem('theme') || 'cyberpunk';
-        document.documentElement.setAttribute('data-theme', savedTheme);
-        document.documentElement.setAttribute('data-theme', savedTheme); document.body.setAttribute('data-theme', savedTheme); localStorage.setItem('game-theme', savedTheme);
+        var savedTheme = urlTheme || localStorage.getItem('game-theme') || 'cyberpunk';
         localStorage.setItem('game-theme', savedTheme);
         if (savedTheme === 'modern-minimalist' || savedTheme === 'arctic-frost') {
             document.body.style.backgroundColor = '#f0f0f0';

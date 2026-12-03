@@ -4,7 +4,18 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>国际象棋</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Share+Tech+Mono&family=Cinzel:wght@400;700&family=Playfair+Display:wght@400;700&family=Space+Mono:wght@400;700&family=Work+Sans:wght@400;700&family=Crimson+Text:wght@400;700&family=Noto+Serif+SC:wght@400;700&family=Noto+Sans+SC:wght@400;700&display=swap" rel="stylesheet">
+<script>
+/* 在 CSS 解析前同步应用主题，避免 FOUC */
+(function () {
+  var t = new URLSearchParams(window.location.search).get('theme')
+    || localStorage.getItem('game-theme')
+    || 'cyberpunk';
+  document.documentElement.setAttribute('data-theme', t);
+})();
+</script>
 <style>
 * { margin: 0; padding: 0; box-sizing: border-box; }
 
@@ -733,7 +744,7 @@ body {
 }
 </style>
 </head>
-<body data-theme="cyberpunk">
+<body>
 
 <a href="index.html" class="back-btn">
     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -1030,7 +1041,7 @@ function cloneBoard(board) {
 
 function renderBoard(reviewData) {
     const boardEl = document.getElementById('board');
-    boardEl.innerHTML = '';
+    boardEl.replaceChildren();
     const board = reviewData ? reviewData.board : gameState.board;
     const lastMove = reviewData ? reviewData.lastMove : gameState.lastMove;
     const inCheck = reviewData ? reviewData.inCheck : gameState.inCheck;
@@ -2132,7 +2143,7 @@ function handleSquareClick(row, col) {
 function showPromotionModal(color, row, col, special) {
     gameState.promotionPending = { color, row, col, special };
     const container = document.getElementById('promotionOptions');
-    container.innerHTML = '';
+    container.replaceChildren();
     const pieces = color === 'white' ? [5, 4, 3, 2] : [11, 10, 9, 8];
     for (const p of pieces) {
         const btn = document.createElement('button');
@@ -2306,7 +2317,7 @@ function getReviewBoard(stepIdx) {
 
 function renderReviewList() {
     const list = document.getElementById('reviewList');
-    list.innerHTML = '';
+    list.replaceChildren();
     const total = gameState.moveHistory.length;
     for (let i = 0; i <= total; i++) {
         const div = document.createElement('div');
@@ -2337,7 +2348,7 @@ function startReview() {
     if (gameState.moveHistory.length === 0) return;
     reviewState.active = true;
     reviewState.step = 0;
-    reviewState.savedState = JSON.parse(JSON.stringify(gameState));
+    reviewState.savedState = structuredClone(gameState);
     document.getElementById('reviewPanel').classList.add('active');
     renderReviewList();
     navigateReview(0);
@@ -2414,7 +2425,7 @@ function initTheme() {
     const params = new URLSearchParams(window.location.search);
     const urlTheme = params.get('theme');
     const savedTheme = urlTheme || localStorage.getItem('game-theme') || 'cyberpunk';
-    document.documentElement.setAttribute('data-theme', savedTheme); document.body.setAttribute('data-theme', savedTheme); localStorage.setItem('game-theme', savedTheme);
+    localStorage.setItem('game-theme', savedTheme);
 }
 
 function init() {

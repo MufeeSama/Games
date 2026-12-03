@@ -4,6 +4,17 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>中国象棋 - 典雅木纹版</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <script>
+    /* 在 CSS 解析前同步应用主题，避免 FOUC */
+    (function () {
+      var t = new URLSearchParams(window.location.search).get('theme')
+        || localStorage.getItem('game-theme')
+        || 'cyberpunk';
+      document.documentElement.setAttribute('data-theme', t);
+    })();
+    </script>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700;900&display=swap');
 
@@ -567,7 +578,7 @@
 
     </style>
 </head>
-<body data-theme="cyberpunk">
+<body>
 
     <!-- 返回首页按钮 -->
     <a href="index.html" class="back-btn">
@@ -945,7 +956,7 @@
         // 渲染 DOM 层的棋子和交互网格
         function renderPieces() {
             const gridLayer = document.getElementById('grid-layer');
-            gridLayer.innerHTML = '';
+            gridLayer.replaceChildren();
 
             for (let r = 0; r < ROWS; r++) {
                 for (let c = 0; c < COLS; c++) {
@@ -1512,9 +1523,7 @@
         // 主题初始化与同步
         (function initTheme() {
             const urlTheme = new URLSearchParams(window.location.search).get('theme');
-            const savedTheme = urlTheme || localStorage.getItem('game-theme') || localStorage.getItem('theme') || 'cyberpunk';
-            document.documentElement.setAttribute('data-theme', savedTheme);
-            document.documentElement.setAttribute('data-theme', savedTheme); document.body.setAttribute('data-theme', savedTheme); localStorage.setItem('game-theme', savedTheme);
+            const savedTheme = urlTheme || localStorage.getItem('game-theme') || 'cyberpunk';
             localStorage.setItem('game-theme', savedTheme);
         })();
 

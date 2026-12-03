@@ -4,7 +4,18 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>GOMOKU // 五子棋</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Share+Tech+Mono&family=Cinzel:wght@400;700&family=Playfair+Display:wght@400;700&family=Space+Mono:wght@400;700&family=Work+Sans:wght@400;700&family=Crimson+Text:wght@400;700&family=Noto+Serif+SC:wght@400;700&family=Noto+Sans+SC:wght@400;700&display=swap" rel="stylesheet">
+<script>
+/* 在 CSS 解析前同步应用主题，避免 FOUC */
+(function () {
+  var t = new URLSearchParams(window.location.search).get('theme')
+    || localStorage.getItem('game-theme')
+    || 'cyberpunk';
+  document.documentElement.setAttribute('data-theme', t);
+})();
+</script>
 <style>
 /* ============================================
    BASE VARIABLES & RESET
@@ -361,7 +372,7 @@ body::before {
 }
 
 /* Cyberpunk grid - only for cyberpunk */
-[data-theme="cyberpunk"]::before {
+[data-theme="cyberpunk"] body::before {
   background: 
     linear-gradient(rgba(0, 255, 240, 0.02) 1px, transparent 1px),
     linear-gradient(90deg, rgba(0, 255, 240, 0.02) 1px, transparent 1px);
@@ -375,7 +386,7 @@ body::before {
 }
 
 /* Ocean bubbles */
-[data-theme="ocean-depths"]::before {
+[data-theme="ocean-depths"] body::before {
   background: 
     radial-gradient(circle at 20% 80%, rgba(77, 208, 225, 0.08) 0%, transparent 40%),
     radial-gradient(circle at 80% 20%, rgba(128, 222, 234, 0.06) 0%, transparent 40%);
@@ -383,21 +394,21 @@ body::before {
 }
 
 /* Sunset glow */
-[data-theme="sunset-boulevard"]::before {
+[data-theme="sunset-boulevard"] body::before {
   background: 
     radial-gradient(ellipse at 100% 0%, rgba(255, 107, 107, 0.1) 0%, transparent 50%),
     radial-gradient(ellipse at 0% 100%, rgba(254, 202, 87, 0.08) 0%, transparent 50%);
 }
 
 /* Forest leaves */
-[data-theme="forest-canopy"]::before {
+[data-theme="forest-canopy"] body::before {
   background: 
     radial-gradient(circle at 10% 90%, rgba(129, 199, 132, 0.08) 0%, transparent 35%),
     radial-gradient(circle at 90% 10%, rgba(165, 214, 167, 0.06) 0%, transparent 35%);
 }
 
 /* Golden shimmer */
-[data-theme="golden-hour"]::before {
+[data-theme="golden-hour"] body::before {
   background: 
     linear-gradient(45deg, transparent 30%, rgba(212, 175, 55, 0.03) 50%, transparent 70%);
   animation: shimmer 6s ease-in-out infinite;
@@ -409,7 +420,7 @@ body::before {
 }
 
 /* Arctic snowflakes */
-[data-theme="arctic-frost"]::before {
+[data-theme="arctic-frost"] body::before {
   background: 
     radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.3) 0%, transparent 3%),
     radial-gradient(circle at 70% 70%, rgba(255, 255, 255, 0.2) 0%, transparent 2%),
@@ -417,20 +428,20 @@ body::before {
 }
 
 /* Desert sand */
-[data-theme="desert-rose"]::before {
+[data-theme="desert-rose"] body::before {
   background: 
     radial-gradient(ellipse at 50% 100%, rgba(232, 180, 184, 0.08) 0%, transparent 50%);
 }
 
 /* Botanical flowers */
-[data-theme="botanical-garden"]::before {
+[data-theme="botanical-garden"] body::before {
   background: 
     radial-gradient(circle at 20% 30%, rgba(255, 235, 59, 0.06) 0%, transparent 30%),
     radial-gradient(circle at 80% 70%, rgba(255, 152, 0, 0.05) 0%, transparent 30%);
 }
 
 /* Galaxy stars */
-[data-theme="midnight-galaxy"]::before {
+[data-theme="midnight-galaxy"] body::before {
   background: 
     radial-gradient(1px 1px at 20px 30px, rgba(255,255,255,0.4), transparent),
     radial-gradient(1px 1px at 90px 40px, rgba(255,255,255,0.3), transparent),
@@ -1022,17 +1033,7 @@ canvas {
   height: 14px;
 }
 
-.help-card::-webkit-scrollbar {
-  width: 6px;
-}
-.help-card::-webkit-scrollbar-track {
-  background: transparent;
-}
-.help-card::-webkit-scrollbar-thumb {
-  background: var(--primary);
-  border-radius: 3px;
-  opacity: 0.5;
-}
+.help-card { scrollbar-width: thin; scrollbar-color: var(--primary) transparent; }
 
 /* ============================================
    RESPONSIVE
@@ -1147,7 +1148,7 @@ canvas {
 }
 </style>
 </head>
-<body data-theme="cyberpunk">
+<body>
 
 <!-- 返回首页按钮 -->
 <a href="index.html" class="back-btn">
@@ -1563,7 +1564,7 @@ function draw() {
   const winLineColor = getCSSVar('--win-line');
   const primary = getCSSVar('--primary');
   const accent = getCSSVar('--accent');
-  const currentTheme = document.body.getAttribute('data-theme');
+  const currentTheme = document.documentElement.getAttribute('data-theme');
   const isTechTheme = currentTheme === 'tech-innovation';
 
   // Board background
@@ -2085,16 +2086,10 @@ function getThemeFromURL() {
   return params.get('theme');
 }
 
-function setTheme(themeName) {
-  document.body.setAttribute('data-theme', themeName);
-  localStorage.setItem('game-theme', themeName);
-  draw();
-}
-
 // 优先从 URL 参数读取主题，否则从 localStorage 读取，默认 cyberpunk
 const urlTheme = getThemeFromURL();
 const savedTheme = urlTheme || localStorage.getItem('game-theme') || 'cyberpunk';
-document.documentElement.setAttribute('data-theme', savedTheme); document.body.setAttribute('data-theme', savedTheme); localStorage.setItem('game-theme', savedTheme);
+localStorage.setItem('game-theme', savedTheme);
 
 document.getElementById('btnNew').addEventListener('click', newGame);
 

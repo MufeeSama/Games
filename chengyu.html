@@ -4,6 +4,17 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>成语接龙 - 竹简长卷</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <script>
+    /* 在 CSS 解析前同步应用主题，避免 FOUC */
+    (function () {
+      var t = new URLSearchParams(window.location.search).get('theme')
+        || localStorage.getItem('game-theme')
+        || 'cyberpunk';
+      document.documentElement.setAttribute('data-theme', t);
+    })();
+    </script>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700;900&display=swap');
 
@@ -158,9 +169,7 @@
         }
 
         /* 隐藏滚动条但保留功能 */
-        .scroll-container::-webkit-scrollbar { width: 8px; }
-        .scroll-container::-webkit-scrollbar-track { background: transparent; }
-        .scroll-container::-webkit-scrollbar-thumb { background: var(--bamboo-border); border-radius: 4px; }
+        .scroll-container { scrollbar-width: thin; scrollbar-color: var(--bamboo-border) transparent; }
 
         /* 单片竹简样式 */
         .bamboo-slip {
@@ -429,7 +438,7 @@
 
     </style>
 </head>
-<body data-theme="cyberpunk" class="flex flex-col h-screen w-screen relative">
+<body class="flex flex-col h-screen w-screen relative">
 
     <!-- 顶部状态栏 -->
     <div class="h-20 shrink-0 flex items-center justify-between px-4 bg-[#f0e6d2] z-10 shadow-sm border-b border-[#c8a361]/30">
@@ -846,7 +855,7 @@
 
             // 重置状态
             usedIdioms.clear();
-            scrollContainer.innerHTML = '';
+            scrollContainer.replaceChildren();
             currentIdiom = "";
             roundCount = 0;
             inputEl.value = "";
@@ -873,9 +882,7 @@
             return params.get('theme');
         }
         const urlTheme = getThemeFromURL();
-        const savedTheme = urlTheme || localStorage.getItem('game-theme') || localStorage.getItem('theme') || 'cyberpunk';
-        document.documentElement.setAttribute('data-theme', savedTheme);
-        document.documentElement.setAttribute('data-theme', savedTheme); document.body.setAttribute('data-theme', savedTheme); localStorage.setItem('game-theme', savedTheme);
+        const savedTheme = urlTheme || localStorage.getItem('game-theme') || 'cyberpunk';
         localStorage.setItem('game-theme', savedTheme);
         // 成语接龙保持古典风格，但应用主题色调
         if (savedTheme === 'modern-minimalist' || savedTheme === 'arctic-frost') {
