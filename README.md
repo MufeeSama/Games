@@ -4,6 +4,8 @@
 
 🔗 **在线体验**: [https://mufeesama.github.io/Games/](https://mufeesama.github.io/Games/)
 
+🇨🇳 **国内镜像（魔搭创空间）**: [https://mufeesama-games.ms.show/](https://mufeesama-games.ms.show/)
+
 ---
 
 ## 🎯 游戏列表（共 15 款）
